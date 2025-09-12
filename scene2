@@ -62,7 +62,7 @@ class Scene2TangentsIntersection(Scene):
 
             self.wait(1)
 
-            # Cleanup before next theta
+            # Cleanup. before next theta
             self.play(
                 FadeOut(dotA), FadeOut(dotB), FadeOut(dotC),
                 FadeOut(OA), FadeOut(OB),
