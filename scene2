@@ -1,0 +1,73 @@
+from manim import *
+
+class Scene2TangentsIntersection(Scene):
+    def construct(self):
+        # Circle
+        circle = Circle(radius=2, color=BLUE)
+        self.play(Create(circle))
+
+        # Theta values (multiples of pi)
+        theta_values = [PI/12, PI/6, PI/2, 3*PI/7, 3*PI/5]
+
+        # Box for theta values (top-right corner)
+        box = Rectangle(width=3, height=2, color=WHITE).to_corner(UR)
+        thetas_text = VGroup(*[
+            MathTex(rf"\theta = {latex(val)}") for val in theta_values
+        ]).arrange(DOWN, aligned_edge=LEFT).scale(0.6)
+        thetas_text.next_to(box.get_left(), RIGHT, buff=0.2)
+        self.play(Create(box), Write(thetas_text))
+
+        # Origin
+        O = Dot(ORIGIN, color=YELLOW)
+        self.play(FadeIn(O))
+
+        # Bigger locus circle (dashed, initially hidden)
+        locus_circle = Circle(radius=2*math.sqrt(2), color=GREEN, stroke_opacity=0.5)
+        locus_circle.set_style(stroke_dasharray=[0.1, 0.1])
+        self.play(Create(locus_circle))
+
+        for i, theta in enumerate(theta_values):
+            # Point A
+            A = circle.point_at_angle(theta)
+            dotA = Dot(A, color=RED)
+            OA = Line(ORIGIN, A, color=WHITE)
+
+            # Point B (θ + π/2)
+            B = circle.point_at_angle(theta + PI/2)
+            dotB = Dot(B, color=PINK)
+            OB = Line(ORIGIN, B, color=WHITE, stroke_opacity=0.4)
+
+            # Tangents at A and B
+            tangent_A = Line(A + UP*3, A + DOWN*3, color=RED)
+            tangent_A.rotate(PI/2, about_point=A)
+            tangent_B = Line(B + UP*3, B + DOWN*3, color=PINK)
+            tangent_B.rotate(PI/2, about_point=B)
+
+            # Intersection C
+            C = tangent_A.intersection(tangent_B)[0]
+            dotC = Dot(C, color=GREEN)
+            labelC = MathTex("C").next_to(dotC, UR, buff=0.1)
+
+            # Angle theta label
+            theta_label = MathTex(r"\theta").move_to(0.5*OA.get_unit_vector()+0.2*UP)
+
+            # Animate
+            self.play(
+                FadeIn(dotA), FadeIn(dotB),
+                Create(OA), Create(OB),
+                Create(tangent_A), Create(tangent_B),
+                FadeIn(dotC), Write(labelC),
+                Write(theta_label)
+            )
+
+            self.wait(1)
+
+            # Cleanup before next theta
+            self.play(
+                FadeOut(dotA), FadeOut(dotB), FadeOut(dotC),
+                FadeOut(OA), FadeOut(OB),
+                FadeOut(tangent_A), FadeOut(tangent_B),
+                FadeOut(labelC), FadeOut(theta_label)
+            )
+
+        self.wait(2)
